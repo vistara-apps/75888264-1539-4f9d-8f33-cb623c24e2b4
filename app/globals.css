@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 70% 5%;
+    --foreground: 0 0% 95%;
+    --card: 210 70% 10%;
+    --card-foreground: 0 0% 95%;
+    --popover: 210 70% 8%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 200 80% 50%;
+    --primary-foreground: 0 0% 95%;
+    --secondary: 210 70% 12%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 210 70% 15%;
+    --muted-foreground: 0 0% 70%;
+    --accent: 45 100% 50%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 95%;
+    --border: 210 70% 15%;
+    --input: 210 70% 15%;
+    --ring: 200 80% 50%;
+    --radius: 8px;
+  }
+
+  .dark {
+    --background: 210 70% 5%;
+    --foreground: 0 0% 95%;
+    --card: 210 70% 10%;
+    --card-foreground: 0 0% 95%;
+    --popover: 210 70% 8%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 200 80% 50%;
+    --primary-foreground: 0 0% 95%;
+    --secondary: 210 70% 12%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 210 70% 15%;
+    --muted-foreground: 0 0% 70%;
+    --accent: 45 100% 50%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 95%;
+    --border: 210 70% 15%;
+    --input: 210 70% 15%;
+    --ring: 200 80% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .goal-card {
+    @apply bg-card border border-border rounded-lg p-6 shadow-card hover:shadow-elevated transition-shadow duration-200;
+  }
+
+  .progress-ring {
+    @apply relative inline-flex items-center justify-center;
+  }
+
+  .achievement-badge {
+    @apply inline-flex items-center justify-center rounded-full text-xs font-medium px-2 py-1;
+  }
+
+  .wallet-button {
+    @apply bg-primary hover:bg-primary-600 text-primary-foreground font-medium py-2 px-4 rounded-md transition-colors duration-200;
+  }
+
+  .savings-input {
+    @apply bg-input border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
+  }
+
+  .agent-chat-bubble {
+    @apply bg-muted rounded-lg p-4 max-w-xs;
+  }
+
+  .social-goal-card {
+    @apply goal-card border-accent-500/50;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+

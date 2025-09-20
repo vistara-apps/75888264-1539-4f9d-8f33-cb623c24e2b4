@@ -1,0 +1,208 @@
+// Prisma schema for SavvyJar - Visual Crypto Savings Co-pilot
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  walletAddress  String   @unique
+  farcasterId    String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  proStatus      Boolean  @default(false)
+
+  // Relations
+  goals         Goal[]
+  transactions  Transaction[]
+  achievements  Achievement[]
+  socialGoals   SocialGoalMember[]
+
+  @@map("users")
+}
+
+model Goal {
+  id           String     @id @default(cuid())
+  userId       String
+  name         String
+  targetAmount Float
+  currentAmount Float     @default(0)
+  deadline     DateTime?
+  goalType     GoalType   @default(SHORT_TERM)
+  sharedWith   String[]   // Array of wallet addresses or Farcaster IDs
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  isCompleted  Boolean    @default(false)
+  isActive     Boolean    @default(true)
+
+  // Relations
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("goals")
+}
+
+model Transaction {
+  id             String        @id @default(cuid())
+  userId         String
+  goalId         String?
+  amount         Float
+  type           TransactionType
+  timestamp      DateTime     @default(now())
+  onChainTxHash  String?
+  description    String?
+  status         TransactionStatus @default(PENDING)
+
+  // Relations
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal           Goal?         @relation(fields: [goalId], references: [id], onDelete: SetNull)
+
+  @@map("transactions")
+}
+
+model Achievement {
+  id           String     @id @default(cuid())
+  userId       String
+  name         String
+  description  String?
+  unlockedAt   DateTime   @default(now())
+  nftId        String?
+  badgeType    BadgeType  @default(BRONZE)
+  isActive     Boolean    @default(true)
+
+  // Relations
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("achievements")
+}
+
+model SocialGoal {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  targetAmount Float
+  currentAmount Float   @default(0)
+  deadline     DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  isActive     Boolean  @default(true)
+  isCompleted  Boolean  @default(false)
+
+  // Relations
+  members      SocialGoalMember[]
+  transactions SocialGoalTransaction[]
+
+  @@map("social_goals")
+}
+
+model SocialGoalMember {
+  id           String   @id @default(cuid())
+  socialGoalId String
+  userId       String
+  joinedAt     DateTime @default(now())
+  pledgeAmount Float?
+  isActive     Boolean  @default(true)
+
+  // Relations
+  socialGoal   SocialGoal @relation(fields: [socialGoalId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([socialGoalId, userId])
+  @@map("social_goal_members")
+}
+
+model SocialGoalTransaction {
+  id           String   @id @default(cuid())
+  socialGoalId String
+  userId       String
+  amount       Float
+  timestamp    DateTime @default(now())
+  onChainTxHash String?
+  description  String?
+
+  // Relations
+  socialGoal   SocialGoal @relation(fields: [socialGoalId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("social_goal_transactions")
+}
+
+model YieldPosition {
+  id             String     @id @default(cuid())
+  userId         String
+  goalId         String?
+  protocol       String     // e.g., "aave", "compound", "lido"
+  amount         Float
+  yieldEarned    Float      @default(0)
+  apy            Float
+  startDate      DateTime   @default(now())
+  endDate        DateTime?
+  status         YieldStatus @default(ACTIVE)
+  onChainTxHash  String?
+
+  // Relations
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal           Goal?      @relation(fields: [goalId], references: [id], onDelete: SetNull)
+
+  @@map("yield_positions")
+}
+
+model SavingsStreak {
+  id           String     @id @default(cuid())
+  userId       String     @unique
+  currentStreak Int       @default(0)
+  longestStreak Int       @default(0)
+  lastSavedAt   DateTime?
+  updatedAt    DateTime   @updatedAt
+
+  // Relations
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("savings_streaks")
+}
+
+// Enums
+enum GoalType {
+  SHORT_TERM
+  LONG_TERM
+  EMERGENCY
+  INVESTMENT
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  ROUNDUP
+  SCHEDULED
+  YIELD
+  SOCIAL_CONTRIBUTION
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  CANCELLED
+}
+
+enum BadgeType {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+  NFT
+}
+
+enum YieldStatus {
+  ACTIVE
+  WITHDRAWN
+  LIQUIDATED
+}
+
